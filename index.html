@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For you, always</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,300;1,9..144,500&family=Karla:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a0f14;--wine:#5b1f33;--rose:#e8a0a8;--gold:#e6b76a;--ivory:#fbf3e8;
+--serif:'Fraunces',Georgia,serif;--sans:'Karla',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--ivory);font:17px/1.6 var(--sans)}
+section,header{position:relative;min-height:100vh;display:grid;place-items:center;padding:12vh 6vw;overflow:hidden;text-align:center}
+h1,h2{font-family:var(--serif);font-weight:300;font-style:italic;line-height:1.1}
+h1{font-size:clamp(2.6rem,9vw,6.5rem)}
+h2{font-size:clamp(1.8rem,5vw,3.4rem);margin-bottom:.6em}
+p{max-width:34em;margin-inline:auto}
+.hint{opacity:.6;font-size:.9rem;margin-top:1.4em}
+.layer{position:relative;z-index:2}
+
+/* 1 follow text */
+.ch{display:inline-block;transition:transform .25s ease-out,color .25s;will-change:transform}
+.days{margin-top:2rem;font-family:var(--serif);font-size:1.4rem;color:var(--gold)}
+.days b{font-size:2.4rem;font-weight:500}
+#tag{position:fixed;left:0;top:0;z-index:50;pointer-events:none;padding:.2em .8em;border-radius:99px;
+background:var(--rose);color:var(--ink);font-size:.85rem;opacity:0;transition:opacity .3s}
+
+/* 2 glass shutter */
+.shutter{display:flex;width:min(560px,88vw);height:min(380px,60vw);position:relative;cursor:pointer;perspective:900px;margin:0 auto}
+.shutter .msg{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:1.6rem;padding:1rem;color:var(--gold)}
+.slat{flex:1;position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.6,0,.2,1);
+background:var(--img),linear-gradient(135deg,var(--wine),var(--rose));background-size:800% 100%,cover;
+border-right:1px solid rgba(255,255,255,.25);box-shadow:inset 0 0 30px rgba(255,255,255,.15)}
+.shutter.open .slat{transform:rotateY(80deg)}
+.slat:nth-child(2){background-position:14.28% 0,0 0}.slat:nth-child(3){background-position:28.57% 0,0 0}
+.slat:nth-child(4){background-position:42.85% 0,0 0}.slat:nth-child(5){background-position:57.14% 0,0 0}
+.slat:nth-child(6){background-position:71.42% 0,0 0}.slat:nth-child(7){background-position:85.71% 0,0 0}
+.slat:nth-child(8){background-position:100% 0,0 0}
+.shutter.open .slat{transition-delay:calc(var(--i)*60ms)}
+
+/* 3 silk */
+#silk{position:absolute;inset:0;width:100%;height:100%}
+
+/* 4 flashlight */
+.flash{--x:50%;--y:50%;cursor:none;background:#0a0509}
+.flash::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+background:radial-gradient(circle 150px at var(--x) var(--y),transparent 0,rgba(10,5,9,.55) 45%,#0a0509 100%)}
+.flash h2{color:var(--gold)}
+
+/* 5 pour */
+.pour{display:block;height:240vh;padding:0}
+.pour .stick{position:sticky;top:0;height:100vh;display:grid;place-items:center;align-content:center;gap:1.4rem}
+.cup{width:150px;height:260px;border:2px solid rgba(255,255,255,.55);border-top:none;border-radius:0 0 40px 40px;
+position:relative;overflow:hidden;background:rgba(255,255,255,.05)}
+.liq{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(var(--rose),var(--wine))}
+.liq::before{content:"";position:absolute;left:-50%;top:-14px;width:200%;height:28px;border-radius:42%;background:var(--rose);animation:slosh 3s linear infinite}
+@keyframes slosh{to{transform:translateX(25%)}}
+#pct{font-family:var(--serif);font-size:2rem;color:var(--gold)}
+
+/* 6 ripple */
+.pond{background:radial-gradient(ellipse at 50% 30%,#1d4e63,#0b2230 70%);cursor:pointer}
+#pond{position:absolute;inset:0;width:100%;height:100%}
+.pond .layer{pointer-events:none}
+
+/* 7 photo trail */
+.trailsec{background:#241018}
+.tr{position:absolute;width:130px;height:170px;border-radius:10px;pointer-events:none;z-index:1;
+background-size:cover,cover;background-position:center;border:5px solid var(--ivory);
+animation:trail 1.6s ease-out forwards;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+@keyframes trail{0%{opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(var(--r))}
+15%{opacity:1}100%{opacity:0;transform:translate(-50%,-30%) scale(1.05) rotate(var(--r))}}
+
+/* 8 sunset */
+.sun{display:block;height:260vh;padding:0;background:#ffd59e}
+.sun .stick{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden}
+#orb{position:absolute;left:50%;top:15%;width:110px;height:110px;margin-left:-55px;border-radius:50%;
+background:radial-gradient(#fff6d6,#ffb347);box-shadow:0 0 90px 40px rgba(255,180,90,.5)}
+.sun .layer{color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.35)}
+
+/* 9 book */
+.bookwrap{background:#2b1520}
+.book{position:relative;width:var(--w);height:calc(var(--w)*1.35);left:calc(var(--w)/2);margin:0 auto;perspective:1600px;--w:min(300px,42vw)}
+.leaf{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.5,0,.2,1);cursor:pointer}
+.leaf.flip{transform:rotateY(-180deg)}
+.leaf>div{position:absolute;inset:0;backface-visibility:hidden;padding:1.6rem 1.3rem;display:grid;place-items:center;
+font-family:var(--serif);font-style:italic;font-size:clamp(1rem,2.6vw,1.3rem);color:#3a1f27;
+background:linear-gradient(90deg,#efe0c8,#fbf3e8 12%);border-radius:4px 10px 10px 4px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.leaf .b{transform:rotateY(180deg);background:linear-gradient(270deg,#efe0c8,#fbf3e8 12%);border-radius:10px 4px 4px 10px}
+
+/* 10 liquid glass */
+.lg{background:#12081a}
+.blob{position:absolute;border-radius:50%;filter:blur(8px);animation:float 9s ease-in-out infinite alternate}
+.b1{width:300px;height:300px;background:#ff6b8b;left:12%;top:18%}
+.b2{width:240px;height:240px;background:#ffc15e;right:14%;top:30%;animation-delay:-3s}
+.b3{width:280px;height:280px;background:#6c7bff;left:38%;bottom:8%;animation-delay:-6s}
+@keyframes float{to{transform:translate(60px,-50px) scale(1.15)}}
+.glass{position:relative;z-index:2;width:min(440px,86vw);padding:2.6rem 2rem;border-radius:34px;cursor:grab;touch-action:none;user-select:none;
+background:rgba(255,255,255,.1);backdrop-filter:blur(16px) saturate(190%);-webkit-backdrop-filter:blur(16px) saturate(190%);
+border:1px solid rgba(255,255,255,.4);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -24px 40px rgba(255,255,255,.07),0 24px 60px rgba(0,0,0,.35)}
+.glass h2{margin-bottom:.3em}
+
+/* gallery */
+.gal{display:block}
+.grid{columns:3 210px;column-gap:12px;max-width:1000px;margin:2rem auto 0}
+.grid img{width:100%;display:block;margin-bottom:12px;border-radius:10px;cursor:zoom-in;background:var(--wine);min-height:80px}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(10,5,9,.93);display:none;place-items:center;cursor:zoom-out}
+.lb.on{display:grid}.lb img{max-width:94vw;max-height:92vh;border-radius:8px}
+/* our years */
+.years{display:block;text-align:left}
+.years ol{list-style:none;padding:0;max-width:36em;margin:2rem auto;border-left:1px solid var(--gold)}
+.years li{padding:0 0 2rem 1.6rem;position:relative}
+.years li::before{content:"";position:absolute;left:-5px;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.years b{font-family:var(--serif);font-size:1.5rem;font-weight:500;color:var(--gold);display:block}
+.years h2{text-align:center}
+
+@media (hover:none){.flash{cursor:auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="tag">us</div>
+
+<!-- 1 follow text -->
+<header id="hero">
+  <div class="layer">
+    <h1>Happy anniversary,<br><span id="Samantha Mila Likiya Kibata"></span></h1>
+    <p class="days"><b id="days">0</b> days of loving you</p>
+    <p class="hint">Move your cursor over my words. Scroll down, I made you ten little surprises.</p>
+  </div>
+</header>
+
+<!-- 2 glass shutter -->
+<section>
+  <div class="layer">
+    <h2>The day we met</h2>
+    <div class="shutter" id="shutter">
+      <div class="msg">You walked in and everything got harder to explain, the laughter, the joy the love and all these.</div>
+      <i class="slat" style="--i:0"></i><i class="slat" style="--i:1"></i><i class="slat" style="--i:2"></i><i class="slat" style="--i:3"></i>
+      <i class="slat" style="--i:4"></i><i class="slat" style="--i:5"></i><i class="slat" style="--i:6"></i><i class="slat" style="--i:7"></i>
+    </div>
+    <p class="hint">Tap the glass.</p>
+  </div>
+</section>
+
+<!-- 3 silk -->
+<section style="background:linear-gradient(#2a0f1c,#1a0f14)">
+  <canvas id="silk"></canvas>
+  <div class="layer">
+    <h2>Soft, like you</h2>
+    <p>Some people make a room feel like silk. You do that to every day I'm lucky enough to spend with you and leave another day with you.</p>
+  </div>
+</section>
+
+<!-- 4 flashlight -->
+<section class="flash" id="flash">
+  <div class="layer">
+    <h2>I love you in the dark too</h2>
+    <p>Even when I can't see the road, I can always find you. I know its very hard on your side but please bare with me, tomorrow will be a better day than today. Move the light around and find what I wrote.</p>
+  </div>
+</section>
+
+<!-- 5 pour -->
+<section class="pour" id="pour">
+  <div class="stick layer">
+    <h2>You fill me up</h2>
+    <div class="cup"><div class="liq" id="liq"></div></div>
+    <div id="pct">0%</div>
+    <p class="hint">Keep scrolling and pour like how i dip it into you.</p>
+  </div>
+</section>
+
+<!-- 6 pond ripple -->
+<section class="pond" id="pondsec">
+  <canvas id="pond"></canvas>
+  <div class="layer">
+    <h2>One small moment, a thousand ripples</h2>
+    <p>Everything good in my life started moving when you arrived into my days and time kibata.</p>
+    <p class="hint">Touch the water.</p>
+  </div>
+</section>
+
+<!-- 7 photo trail -->
+<section class="trailsec" id="trailsec">
+  <div class="layer" style="pointer-events:none">
+    <h2>Our memories, everywhere I go</h2>
+    <p>Wherever I move, a little piece of us follows, please know that i am always around with you baby, donot give up i have you.</p>
+    <p class="hint">Drag your finger or mouse across the page.</p>
+  </div>
+</section>
+
+<!-- 8 sunset scroll -->
+<section class="sun" id="sun">
+  <div class="stick">
+    <div id="orb"></div>
+    <div class="layer">
+      <h2 id="sunh">Good morning beautiful, my beautiful love</h2>
+      <p id="sunp">Scroll slowly. Our days are worth watching day by day and second by second.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 book flip -->
+<section class="bookwrap">
+  <div class="layer">
+    <h2>Our little book</h2>
+    <div class="book" id="book">
+      <div class="leaf"><div class="f">Once upon a time, two people said yes to each other my memory serves me write you told people you loved me, that really made me very happyyyyy, thank you baby.</div><div class="b">We laughed too loudly and stayed too long, and neither of us want it to end, remember the goal is 100.</div></div>
+      <div class="leaf"><div class="f">Our bad days became easier because you were in them, and we have gone through it all together, remeber your birthday baby, you were so pissed but look at what hapenned after. Promise me we have a long way to go and donot give up on anything let alone us okay.</div><div class="b">You taught me that home is a person and together we have made 2 years worth a while.</div></div>
+      <div class="leaf"><div class="f">There are so many pages left.</div><div class="b">I choose you, again and again. Always.</div></div>
+    </div>
+    <p class="hint" style="margin-top:2rem">Tap a page to turn it.</p>
+  </div>
+</section>
+
+<!-- 10 liquid glass -->
+<section class="lg">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="glass" id="glass">
+    <h2>You are my favourite person and only person.</h2>
+    <p>Today, tomorrow and every anniversary after this one.</p>
+    <p class="hint">Drag me around.</p>
+  </div>
+</section>
+
+<!-- gallery -->
+<section class="gal">
+  <div class="layer">
+    <h2>Two years, thirty-three moments and many more i still keep at hands way.</h2>
+    <p>Every one of these is a day I would live again.</p>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+<div class="lb" id="lb"><img alt=""></div>
+
+<!-- our years -->
+<section class="years">
+  <div class="layer">
+    <h2>Our years</h2>
+    <ol id="years"></ol>
+  </div>
+</section>
+
+<script>
+/* ===== EDIT THESE ===== */
+const HER   = "SAMMY";                 // her name
+const START = "2024";              // the day your story began (YYYY-MM-DD)
+const ALL = Array.from({length:33},(_,i)=>`photos/${i+1}.jpeg`);        // all 33 photos in the "photos" folder
+const PHOTOS = [3,4,5,6,7,8,9,10,12,13,14,15,17,18,19,21,22,24,25,26,33].map(n=>`photos/${n}.jpeg`); // the two-of-you photos used in the trail
+const SHUTTER = "photos/4.jpeg";        // the photo behind the glass shutter
+const YEARS = [                          // add a new line every anniversary
+  {y:"Year one", t:"The year I found my favourite person, and every day felt new."},
+  {y:"Year two", t:"The year we became home to each other. Here is to the next, and the next."},
+];
+/* ====================== */
+
+const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight),0,1)};
+const GR=["linear-gradient(135deg,#e8a0a8,#5b1f33)","linear-gradient(135deg,#e6b76a,#a23b72)","linear-gradient(135deg,#6c7bff,#e8a0a8)","linear-gradient(135deg,#ffc15e,#5b1f33)"];
+
+/* photos feed the shutter */
+$("shutter").querySelectorAll(".slat").forEach(s=>s.style.setProperty("--img",`url(${SHUTTER})`));
+
+/* days counter (grows every day, forever) */
+$("days").textContent=Math.max(0,Math.floor((Date.now()-new Date(START))/864e5)).toLocaleString();
+
+/* 1 follow text */
+$("her").innerHTML=[...HER].map(c=>c===" "?" ":`<span class="ch">${c}</span>`).join("");
+const chars=[...document.querySelectorAll(".ch")], tag=$("tag");let tx=0,ty=0,mx=0,my=0;
+addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY;
+ chars.forEach(c=>{const r=c.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),
+  f=Math.max(0,1-Math.hypot(dx,dy)/240);c.style.transform=`translate(${dx*f*.22}px,${dy*f*.22}px) scale(${1+f*.4})`;c.style.color=f>.3?"var(--gold)":""});
+ tag.style.opacity=e.pointerType==="mouse"&&e.clientY<innerHeight*.9&&scrollY<innerHeight?1:0});
+(function loop(){tx+=(mx-tx)*.12;ty+=(my-ty)*.12;tag.style.transform=`translate(${tx+16}px,${ty+16}px)`;requestAnimationFrame(loop)})();
+
+/* 2 glass shutter */
+$("shutter").onclick=e=>e.currentTarget.classList.toggle("open");
+
+/* 3 silk */
+(function(){const c=$("silk"),x=c.getContext("2d");let W,H;
+ const size=()=>{W=c.width=c.clientWidth;H=c.height=c.clientHeight};size();addEventListener("resize",size);
+ (function f(t){x.clearRect(0,0,W,H);
+  for(let i=0;i<6;i++){x.beginPath();x.moveTo(0,H);
+   for(let p=0;p<=W+8;p+=8){x.lineTo(p,H*.55+i*H*.035+Math.sin(p*.003+t*.0004+i)*H*.12+Math.sin(p*.008-t*.0003*(i+1))*H*.05)}
+   x.lineTo(W,H);x.closePath();x.fillStyle=`hsla(${340+i*7},55%,${28+i*7}%,.55)`;x.fill()}
+  requestAnimationFrame(f)})(0)})();
+
+/* 4 flashlight */
+const fl=$("flash"),mv=e=>{const r=fl.getBoundingClientRect(),p=e.touches?e.touches[0]:e;
+ fl.style.setProperty("--x",p.clientX-r.left+"px");fl.style.setProperty("--y",p.clientY-r.top+"px")};
+fl.addEventListener("pointermove",mv);fl.addEventListener("touchmove",mv,{passive:true});
+/* hidden love notes revealed only by the light */
+const notes=["I love your laugh and sweet bum bum","You are my home","Thank you for you and everyday you give me."];
+notes.forEach((n,i)=>{const s=document.createElement("div");s.textContent=n;
+ s.style.cssText=`position:absolute;left:${15+i*28}%;top:${22+(i%2)*52}%;font-family:var(--serif);font-style:italic;font-size:1.5rem;color:var(--rose)`;fl.appendChild(s)});
+
+/* 5 pour + 8 sunset (scroll driven) */
+const stops=[["#ffd59e","#ff8a5c"],["#ff6b6b","#a23b72"],["#3a1c71","#0d0221"]];
+const mix=(a,b,t)=>{const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);
+ return "rgb("+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(",")+")"};
+function onScroll(){
+ const p=prog($("pour"));$("liq").style.height=p*100+"%";$("pct").textContent=Math.round(p*100)+"%";
+ const s=prog($("sun")),k=s*2,i=Math.min(1,Math.floor(k)),t=k-i;
+ $("sun").style.background=`linear-gradient(${mix(stops[i][0],stops[i+1][0],t)},${mix(stops[i][1],stops[i+1][1],t)})`;
+ $("orb").style.top=15+s*70+"%";
+ $("sunh").textContent=s<.35?"Good morning, my love":s<.7?"Golden hour with you":"Goodnight, my love";
+ $("sunp").textContent=s<.35?"Scroll slowly. Our days are worth watching.":s<.7?"Every sunset is better when I'm watching it with you.":"I'll be here when the sun comes up again."}
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+/* 6 pond ripple */
+(function(){const c=$("pond"),sec=$("pondsec"),x=c.getContext("2d");let W,H,rings=[],last=0;
+ const size=()=>{W=c.width=c.clientWidth;H=c.height=c.clientHeight};size();addEventListener("resize",size);
+ const drop=(px,py)=>rings.push({x:px,y:py,r:0});
+ sec.addEventListener("pointerdown",e=>{const r=sec.getBoundingClientRect();drop(e.clientX-r.left,e.clientY-r.top)});
+ sec.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="mouse"){const n=Date.now();if(n-last>140){last=n;const r=sec.getBoundingClientRect();drop(e.clientX-r.left,e.clientY-r.top)}}});
+ setInterval(()=>drop(Math.random()*W,Math.random()*H),1800);
+ (function f(){x.clearRect(0,0,W,H);rings=rings.filter(o=>o.r<300);
+  rings.forEach(o=>{o.r+=2.2;const a=1-o.r/300;
+   for(let k=0;k<3;k++){x.beginPath();x.arc(o.x,o.y,Math.max(0,o.r-k*14),0,7);x.strokeStyle=`rgba(200,235,255,${a*(.5-k*.15)})`;x.lineWidth=2-k*.5;x.stroke()}});
+  requestAnimationFrame(f)})()})();
+
+/* 7 photo trail */
+(function(){const s=$("trailsec");let lx=0,ly=0,i=0;
+ s.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-lx,e.clientY-ly)<80)return;lx=e.clientX;ly=e.clientY;
+  const r=s.getBoundingClientRect(),d=document.createElement("div");d.className="tr";
+  d.style.cssText=`left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;--r:${(Math.random()*16-8).toFixed(1)}deg;background-image:url(${PHOTOS[i%PHOTOS.length]}),${GR[i%4]}`;
+  s.appendChild(d);d.onanimationend=()=>d.remove();i++})})();
+
+/* 9 book flip */
+const leaves=[...document.querySelectorAll(".leaf")];
+const layer=()=>leaves.forEach((l,i)=>l.style.zIndex=l.classList.contains("flip")?i:leaves.length-i);
+leaves.forEach(l=>l.onclick=()=>{l.classList.toggle("flip");layer()});layer();
+
+/* 10 liquid glass (draggable) */
+(function(){const g=$("glass");let sx,sy,ox=0,oy=0,d=false;
+ g.addEventListener("pointerdown",e=>{d=true;sx=e.clientX-ox;sy=e.clientY-oy;g.setPointerCapture(e.pointerId);g.style.cursor="grabbing"});
+ g.addEventListener("pointermove",e=>{if(!d)return;ox=e.clientX-sx;oy=e.clientY-sy;g.style.transform=`translate(${ox}px,${oy}px)`});
+ g.addEventListener("pointerup",()=>{d=false;g.style.cursor="grab"})})();
+
+/* gallery */
+$("grid").innerHTML=ALL.map((p,i)=>`<img src="${p}" loading="lazy" alt="Us, moment ${i+1}">`).join("");
+const lb=$("lb");$("grid").onclick=e=>{if(e.target.tagName==="IMG"){lb.firstChild.src=e.target.src;lb.classList.add("on")}};
+lb.onclick=()=>lb.classList.remove("on");
+/* our years */
+$("years").innerHTML=YEARS.map(o=>`<li><b>${o.y}</b>${o.t}</li>`).join("");
+</script>
+</body>
+</html>
